@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .dark-mode {
+      background: #1e1e1e;
+      color: #eaeaea;
+    }
+    .dark-mode .bg-white {
+      background-color: #2a2a2a;
+    }
+    .dark-mode .text-gray-800 {
+      color: #eaeaea;
+    }
+    .book-card img {
+      height: 200px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-r from-indigo-400 to-cyan-400 min-h-screen">
+  <header class="fixed top-0 left-0 right-0 bg-gray-900/80 text-white p-4 flex justify-between items-center z-10">
+    <h1 class="text-2xl font-bold">Library Management System</h1>
+    <button id="toggle-dark-mode" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded">🌙 Dark Mode</button>
+  </header>
+
+  <div class="container mx-auto mt-20 p-4">
+    <!-- Login Section -->
+    <div id="login-section" class="bg-white/80 shadow-md rounded-md p-6 max-w-md mx-auto backdrop-blur-md">
+      <h2 class="text-2xl font-semibold text-gray-800 mb-4 text-center">Login</h2>
+      <div id="message-area" class="mb-4 p-3 bg-yellow-100 text-yellow-700 border border-yellow-300 rounded-md hidden"></div>
+      <input type="text" id="username" placeholder="Username" class="w-full mb-4 p-3 border rounded-lg" />
+      <input type="password" id="password" placeholder="Password" class="w-full mb-6 p-3 border rounded-lg" />
+      <div class="flex justify-between">
+        <button id="user-login" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">User Login</button>
+        <button id="admin-login" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">Admin Login</button>
+      </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="user-dashboard" class="bg-white/80 shadow-md rounded-md p-6 mt-8 max-w-4xl mx-auto hidden backdrop-blur-md">
+      <h2 class="text-2xl font-semibold text-gray-800 mb-4">User Dashboard</h2>
+      <div id="user-message-area" class="mb-4 p-3 bg-yellow-100 text-yellow-700 border border-yellow-300 rounded-md hidden"></div>
+      
+      <section class="mb-6">
+        <h3 class="text-xl font-semibold text-gray-700 mb-3">Available Books</h3>
+        <div class="flex gap-4 mb-4">
+          <input type="text" id="search-bar" placeholder="Search by title or author..." class="p-2 border rounded-lg w-full max-w-md" />
+          <select id="category-filter" class="p-2 border rounded-lg">
+            <option value="all">All Categories</option>
+          </select>
+        </div>
+        <div id="user-book-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+      
+      <section class="mb-6">
+        <h3 class="text-xl font-semibold text-gray-700 mb-3">My Borrowed Books</h3>
+        <ul id="user-borrowed-list" class="space-y-2"></ul>
+      </section>
+      <button id="logout-user" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">Logout</button>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="bg-white/80 shadow-md rounded-md p-6 mt-8 max-w-4xl mx-auto hidden backdrop-blur-md">
+      <h2 class="text-2xl font-semibold text-gray-800 mb-4">Admin Dashboard</h2>
+      <div id="admin-message-area" class="mb-4 p-3 bg-yellow-100 text-yellow-700 border border-yellow-300 rounded-md hidden"></div>
+      
+      <section class="mb-6">
+        <h3 class="text-xl font-semibold text-gray-700 mb-3">Books</h3>
+        <button id="add-book-btn" class="mb-4 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">Add Book</button>
+        <div id="admin-book-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+      
+      <section class="mb-6">
+        <h3 class="text-xl font-semibold text-gray-700 mb-3">Members</h3>
+        <ul id="admin-user-list" class="space-y-4"></ul>
+      </section>
+      <button id="logout-admin" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">Logout</button>
+    </div>
+
+    <!-- Add Book Dialog -->
+    <div id="add-book-dialog" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+      <div class="bg-white p-6 rounded-xl w-96 shadow-lg">
+        <h3 class="text-lg font-bold mb-4">Add New Book</h3>
+        <input type="text" id="new-book-id" placeholder="Book ID" class="w-full mb-3 p-2 border rounded" />
+        <input type="text" id="new-book-title" placeholder="Title" class="w-full mb-3 p-2 border rounded" />
+        <input type="text" id="new-book-author" placeholder="Author" class="w-full mb-3 p-2 border rounded" />
+        <input type="text" id="new-book-isbn" placeholder="ISBN" class="w-full mb-3 p-2 border rounded" />
+        <input type="text" id="new-book-genre" placeholder="Genre" class="w-full mb-3 p-2 border rounded" />
+        <input type="text" id="new-book-cover" placeholder="Cover URL" class="w-full mb-3 p-2 border rounded" />
+        <input type="number" id="new-book-copies" placeholder="Copies" class="w-full mb-3 p-2 border rounded" min="1" />
+        <input type="number" id="new-book-rating" placeholder="Rating (1-5)" class="w-full mb-3 p-2 border rounded" min="1" max="5" />
+        <div class="flex justify-between">
+          <button id="confirm-add-book" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Add</button>
+          <button id="cancel-add-book" class="bg-gray-400 text-white px-3 py-1 rounded hover:bg-gray-500">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const loginSection = document.getElementById('login-section');
+    const userDashboard = document.getElementById('user-dashboard');
+    const adminDashboard = document.getElementById('admin-dashboard');
+    const userBookList = document.getElementById('user-book-list');
+    const userBorrowedList = document.getElementById('user-borrowed-list');
+    const adminBookList = document.getElementById('admin-book-list');
+    const adminUserList = document.getElementById('admin-user-list');
+    const messageArea = document.getElementById('message-area');
+    const userMessageArea = document.getElementById('user-message-area');
+    const adminMessageArea = document.getElementById('admin-message-area');
+    const addBookDialog = document.getElementById('add-book-dialog');
+    const searchBar = document.getElementById('search-bar');
+    const categoryFilter = document.getElementById('category-filter');
+    const toggleDarkMode = document.getElementById('toggle-dark-mode');
+
+    let books = [
+      { id: '1', title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', isbn: '978-0743273565', genre: 'Classic', copies: 3, availableCopies: 3, cover: 'https://covers.openlibrary.org/b/id/7222246-L.jpg', rating: 4 },
+      { id: '2', title: 'To Kill a Mockingbird', author: 'Harper Lee', isbn: '978-0061120084', genre: 'Drama', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/8225265-L.jpg', rating: 5 },
+      { id: '3', title: '1984', author: 'George Orwell', isbn: '978-0451524935', genre: 'Dystopian', copies: 2, availableCopies: 1, cover: 'https://covers.openlibrary.org/b/id/153541-L.jpg', rating: 4 },
+      { id: '4', title: 'Pride and Prejudice', author: 'Jane Austen', isbn: '978-0141439518', genre: 'Romance', copies: 1, availableCopies: 1, cover: 'https://covers.openlibrary.org/b/id/8091016-L.jpg', rating: 5 },
+      { id: '5', title: 'The Alchemist', author: 'Paulo Coelho', isbn: '978-0062315007', genre: 'Adventure', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/8108697-L.jpg', rating: 4 },
+      { id: '6', title: 'Dune', author: 'Frank Herbert', isbn: '978-0441172719', genre: 'Sci-Fi', copies: 1, availableCopies: 1, cover: 'https://covers.openlibrary.org/b/id/8108699-L.jpg', rating: 5 },
+      { id: '7', title: 'Jane Eyre', author: 'Charlotte Brontë', isbn: '978-0141441146', genre: 'Romance', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/8221251-L.jpg', rating: 5 },
+      { id: '8', title: 'The Catcher in the Rye', author: 'J.D. Salinger', isbn: '978-0316769488', genre: 'Classic', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/8231856-L.jpg', rating: 4 },
+      { id: '9', title: 'Brave New World', author: 'Aldous Huxley', isbn: '978-0060850524', genre: 'Dystopian', copies: 1, availableCopies: 1, cover: 'https://covers.openlibrary.org/b/id/8773680-L.jpg', rating: 4 },
+      { id: '10', title: 'Moby Dick', author: 'Herman Melville', isbn: '978-0142437247', genre: 'Adventure', copies: 1, availableCopies: 1, cover: 'https://covers.openlibrary.org/b/id/7222276-L.jpg', rating: 3 },
+      { id: '11', title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '978-0547928227', genre: 'Fantasy', copies: 3, availableCopies: 3, cover: 'https://covers.openlibrary.org/b/id/6979861-L.jpg', rating: 5 },
+      { id: '12', title: 'Frankenstein', author: 'Mary Shelley', isbn: '978-0141439471', genre: 'Sci-Fi', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/11118026-L.jpg', rating: 4 },
+      { id: '13', title: 'The Da Vinci Code', author: 'Dan Brown', isbn: '978-0307474278', genre: 'Thriller', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/8277896-L.jpg', rating: 4 },
+      { id: '14', title: 'Gone Girl', author: 'Gillian Flynn', isbn: '978-0307588371', genre: 'Thriller', copies: 1, availableCopies: 1, cover: 'https://covers.openlibrary.org/b/id/8228691-L.jpg', rating: 4 },
+      { id: '15', title: 'Steve Jobs', author: 'Walter Isaacson', isbn: '978-1451648539', genre: 'Biography', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/7222241-L.jpg', rating: 5 },
+      { id: '16', title: 'Becoming', author: 'Michelle Obama', isbn: '978-1524763138', genre: 'Biography', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/9256117-L.jpg', rating: 5 },
+      { id: '17', title: 'Wuthering Heights', author: 'Emily Brontë', isbn: '978-0141439556', genre: 'Classic', copies: 1, availableCopies: 1, cover: 'https://covers.openlibrary.org/b/id/8231996-L.jpg', rating: 4 },
+      { id: '18', title: 'Fahrenheit 451', author: 'Ray Bradbury', isbn: '978-1451673319', genre: 'Dystopian', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/8209251-L.jpg', rating: 4 },
+      { id: '19', title: 'The Notebook', author: 'Nicholas Sparks', isbn: '978-0446676090', genre: 'Romance', copies: 1, availableCopies: 1, cover: 'https://covers.openlibrary.org/b/id/8232202-L.jpg', rating: 4 },
+      { id: '20', title: 'Treasure Island', author: 'Robert Louis Stevenson', isbn: '978-0141321004', genre: 'Adventure', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/8232892-L.jpg', rating: 4 },
+      { id: '21', title: 'The Girl on the Train', author: 'Paula Hawkins', isbn: '978-1594633669', genre: 'Thriller', copies: 1, availableCopies: 1, cover: 'https://covers.openlibrary.org/b/id/8232512-L.jpg', rating: 4 },
+      { id: '22', title: 'Ender\'s Game', author: 'Orson Scott Card', isbn: '978-0812550702', genre: 'Sci-Fi', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/8232650-L.jpg', rating: 5 },
+      { id: '23', title: 'The Diary of a Young Girl', author: 'Anne Frank', isbn: '978-0553577129', genre: 'Biography', copies: 1, availableCopies: 1, cover: 'https://covers.openlibrary.org/b/id/8232800-L.jpg', rating: 5 },
+      { id: '24', title: 'Crime and Punishment', author: 'Fyodor Dostoevsky', isbn: '978-0143107637', genre: 'Classic', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/8231832-L.jpg', rating: 5 },
+      { id: '25', title: 'The Handmaid\'s Tale', author: 'Margaret Atwood', isbn: '978-0385490818', genre: 'Dystopian', copies: 1, availableCopies: 1, cover: 'https://covers.openlibrary.org/b/id/8232538-L.jpg', rating: 5 },
+      { id: '26', title: 'Life of Pi', author: 'Yann Martel', isbn: '978-0156027328', genre: 'Adventure', copies: 2, availableCopies: 2, cover: 'https://covers.openlibrary.org/b/id/8232220-L.jpg', rating: 4 }
+    ];
+
+    let members = [
+      { id: '101', name: 'Alice', borrowedBooks: [{ bookId: '3', dueDate: '2025-05-16' }] },
+      { id: '102', name: 'Devi', borrowedBooks: [] },
+      { id: '103', name: 'Paxton', borrowedBooks: [] },
+      { id: '104', name: 'Daisy ', borrowedBooks: [{ bookId: '4', dueDate: '2025-05-17' }] },
+      { id: '105', name: 'Edward ', borrowedBooks: [] },
+      { id: '106', name: 'Priya', borrowedBooks: [{ bookId: '5', dueDate: '2025-05-18' }] },
+      { id: '107', name: 'Nisha', borrowedBooks: [] },
+      { id: '108', name: 'Hannah ', borrowedBooks: [{ bookId: '7', dueDate: '2025-05-19' }] },
+      { id: '109', name: 'Bob', borrowedBooks: [] },
+      { id: '110', name: 'Jeba', borrowedBooks: [{ bookId: '11', dueDate: '2025-05-20' }] },
+      { id: '111', name: 'Brindha', borrowedBooks: [] },
+      { id: '112', name: 'Laura Joens', borrowedBooks: [{ bookId: '13', dueDate: '2025-05-21' }] },
+      { id: '113', name: 'Malan', borrowedBooks: [] },
+      { id: '114', name: 'Nancy', borrowedBooks: [{ bookId: '15', dueDate: '2025-05-22' }] },
+      { id: '115', name: 'omega', borrowedBooks: [] },
+      { id: '116', name: 'Adams', borrowedBooks: [{ bookId: '18', dueDate: '2025-05-23' }] },
+      { id: '117', name: 'Eva', borrowedBooks: [] },
+      { id: '118', name: 'Rachel Mark', borrowedBooks: [{ bookId: '20', dueDate: '2025-05-24' }] }
+    ];
+
+    let loggedInUser = null;
+    let loggedInAdmin = null;
+
+    function displayMessage(message, type = 'success', target = 'login') {
+      const area = target === 'login' ? messageArea : target === 'user' ? userMessageArea : adminMessageArea;
+      area.textContent = message;
+      area.className = `mb-4 p-3 ${type === 'success' ? 'bg-green-100 text-green-700 border-green-300' : 'bg-red-100 text-red-700 border-red-300'} border rounded-md`;
+      area.classList.remove('hidden');
+      setTimeout(() => area.classList.add('hidden'), 3000);
+    }
+
+    function getStars(rating) {
+      return '★'.repeat(rating) + '☆'.repeat(5 - rating);
+    }
+
+    function calculateDueDate() {
+      const today = new Date();
+      today.setDate(today.getDate() + 7);
+      return today.toISOString().split('T')[0];
+    }
+
+    function renderUserBooks() {
+      const term = searchBar.value.toLowerCase();
+      const selectedCategory = categoryFilter.value;
+      const filteredBooks = books.filter(book => {
+        const matchesText = book.title.toLowerCase().includes(term) || book.author.toLowerCase().includes(term);
+        const matchesCategory = selectedCategory === 'all' || book.genre === selectedCategory;
+        return book.availableCopies > 0 && matchesText && matchesCategory;
+      });
+
+      userBookList.innerHTML = filteredBooks.map(book => `
+        <div class="bg-white p-4 rounded-lg shadow-md">
+          <img src="${book.cover}" alt="${book.title}" class="w-full rounded mb-2" />
+          <h4 class="font-semibold">${book.title}</h4>
+          <p class="text-gray-600">by ${book.author}</p>
+          <p class="text-gray-600">Genre: ${book.genre}</p>
+          <p class="text-yellow-500">${getStars(book.rating)}</p>
+          <p class="text-gray-700">Available: ${book.availableCopies}/${book.copies}</p>
+          <button onclick="borrowBook('${book.id}')" class="mt-2 bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600">Borrow</button>
+        </div>
+      `).join('');
+    }
+
+    function renderUserBorrowed() {
+      if (!loggedInUser) return;
+      userBorrowedList.innerHTML = loggedInUser.borrowedBooks.map(item => {
+        const book = books.find(b => b.id === item.bookId);
+        return `
+          <li class="p-4 bg-gray-100 rounded flex justify-between items-center">
+            <div>
+              <p class="font-semibold">${book ? book.title : 'Unknown Book'}</p>
+              <p class="text-gray-500">Due: ${item.dueDate}</p>
+            </div>
+            <button onclick="returnBook('${item.bookId}')" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600">Return</button>
+          </li>
+        `;
+      }).join('') || '<p class="text-gray-500">No books borrowed.</p>';
+    }
+
+    function renderAdminBooks() {
+      adminBookList.innerHTML = books.map(book => `
+        <div class="bg-white p-4 rounded-lg shadow-md">
+          <img src="${book.cover}" alt="${book.title}" class="w-full rounded mb-2" />
+          <h4 class="font-semibold">${book.title}</h4>
+          <p class="text-gray-600">by ${book.author}</p>
+          <p class="text-gray-600">Genre: ${book.genre}</p>
+          <p class="text-yellow-500">${getStars(book.rating)}</p>
+          <p class="text-gray-700">Available: ${book.availableCopies}/${book.copies}</p>
+          <button onclick="deleteBook('${book.id}')" class="mt-2 bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminUsers() {
+      adminUserList.innerHTML = members.map(member => `
+        <li class="p-4 bg-gray-100 rounded">
+          <p class="font-semibold">${member.name} (ID: ${member.id})</p>
+          <p class="text-gray-600">Borrowed Books: ${
+            member.borrowedBooks.map(item => {
+              const book = books.find(b => b.id === item.bookId);
+              return `<span class="inline-block bg-purple-200 text-purple-700 px-2 py-1 rounded-full text-sm mr-2">${book ? book.title : 'Unknown'} (Due: ${item.dueDate})</span>`;
+            }).join('') || '<span class="text-gray-500">None</span>'
+          }</p>
+        </li>
+      `).join('');
+    }
+
+    function borrowBook(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (book && book.availableCopies > 0 && loggedInUser) {
+        book.availableCopies--;
+        loggedInUser.borrowedBooks.push({ bookId, dueDate: calculateDueDate() });
+        renderUserBooks();
+        renderUserBorrowed();
+        displayMessage('Book borrowed successfully!', 'success', 'user');
+      } else {
+        displayMessage('Book not available or not logged in.', 'error', 'user');
+      }
+    }
+
+    function returnBook(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (book && loggedInUser) {
+        const borrowIndex = loggedInUser.borrowedBooks.findIndex(item => item.bookId === bookId);
+        if (borrowIndex > -1) {
+          loggedInUser.borrowedBooks.splice(borrowIndex, 1);
+          book.availableCopies++;
+          renderUserBooks();
+          renderUserBorrowed();
+          displayMessage('Book returned successfully!', 'success', 'user');
+        }
+      }
+    }
+
+    function deleteBook(bookId) {
+      if (confirm('Are you sure you want to delete this book?')) {
+        const index = books.findIndex(book => book.id === bookId);
+        if (index > -1) {
+          books.splice(index, 1);
+          renderAdminBooks();
+          displayMessage('Book deleted successfully.', 'success', 'admin');
+        }
+      }
+    }
+
+    function addBook() {
+      const id = document.getElementById('new-book-id').value.trim();
+      const title = document.getElementById('new-book-title').value.trim();
+      const author = document.getElementById('new-book-author').value.trim();
+      const isbn = document.getElementById('new-book-isbn').value.trim();
+      const genre = document.getElementById('new-book-genre').value.trim();
+      const cover = document.getElementById('new-book-cover').value.trim();
+      const copies = parseInt(document.getElementById('new-book-copies').value);
+      const rating = parseInt(document.getElementById('new-book-rating').value);
+
+      if (!id || !title || !author || !isbn || !genre || !cover || isNaN(copies) || isNaN(rating)) {
+        displayMessage('All fields are required!', 'error', 'admin');
+        return;
+      }
+
+      if (books.some(book => book.id === id)) {
+        displayMessage('Book ID already exists!', 'error', 'admin');
+        return;
+      }
+
+      books.push({ id, title, author, isbn, genre, copies, availableCopies: copies, cover, rating });
+      renderAdminBooks();
+      addBookDialog.classList.add('hidden');
+      displayMessage('Book added successfully!', 'success', 'admin');
+
+      document.getElementById('new-book-id').value = '';
+      document.getElementById('new-book-title').value = '';
+      document.getElementById('new-book-author').value = '';
+      document.getElementById('new-book-isbn').value = '';
+      document.getElementById('new-book-genre').value = '';
+      document.getElementById('new-book-cover').value = '';
+      document.getElementById('new-book-copies').value = '';
+      document.getElementById('new-book-rating').value = '';
+    }
+
+    function populateCategories() {
+      const categories = [...new Set(books.map(book => book.genre))];
+      categoryFilter.innerHTML = '<option value="all">All Categories</option>';
+      categories.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        categoryFilter.appendChild(option);
+      });
+    }
+
+    // Event Listeners
+    document.getElementById('user-login').addEventListener('click', () => {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const user = members.find(m => m.id === username);
+      if (user && password === 'user123') {
+        loggedInUser = user;
+        loginSection.classList.add('hidden');
+        userDashboard.classList.remove('hidden');
+        populateCategories();
+        renderUserBooks();
+        renderUserBorrowed();
+        displayMessage('Logged in successfully!', 'success', 'user');
+      } else {
+        displayMessage('Invalid credentials.', 'error', 'login');
+      }
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+    });
+
+    document.getElementById('admin-login').addEventListener('click', () => {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      if (username === 'admin' && password === 'admin123') {
+        loggedInAdmin = { id: 'admin' };
+        loginSection.classList.add('hidden');
+        adminDashboard.classList.remove('hidden');
+        renderAdminBooks();
+        renderAdminUsers();
+        displayMessage('Logged in successfully!', 'success', 'admin');
+      } else {
+        displayMessage('Invalid credentials.', 'error', 'login');
+      }
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+    });
+
+    document.getElementById('logout-user').addEventListener('click', () => {
+      loggedInUser = null;
+      userDashboard.classList.add('hidden');
+      loginSection.classList.remove('hidden');
+    });
+
+    document.getElementById('logout-admin').addEventListener('click', () => {
+      loggedInAdmin = null;
+      adminDashboard.classList.add('hidden');
+      loginSection.classList.remove('hidden');
+    });
+
+    document.getElementById('add-book-btn').addEventListener('click', () => {
+      addBookDialog.classList.remove('hidden');
+    });
+
+    document.getElementById('cancel-add-book').addEventListener('click', () => {
+      addBookDialog.classList.add('hidden');
+    });
+
+    document.getElementById('confirm-add-book').addEventListener('click', addBook);
+
+    searchBar.addEventListener('input', renderUserBooks);
+    categoryFilter.addEventListener('change', renderUserBooks);
+
+    toggleDarkMode.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      toggleDarkMode.textContent = document.body.classList.contains('dark-mode') ? '☀️ Light Mode' : '🌙 Dark Mode';
+    });
+
+    // Initial Setup
+    populateCategories();
+  </script>
+</body>
+</html>
